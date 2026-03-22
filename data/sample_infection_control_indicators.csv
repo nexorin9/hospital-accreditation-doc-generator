@@ -1,0 +1,16 @@
+dimension,indicator,value,unit,period,category
+infection_control,医院感染发生率,0.85,%,2024年,院感指标
+infection_control,手卫生依从率,88.6,%,2024年,防控措施
+infection_control,ICU器械相关感染发生率,2.1,千分率,2024年,专科指标
+infection_control,手术部位感染率,0.6,%,2024年,专项指标
+infection_control,多重耐药菌检出率,12.3,%,2024年,耐药监测
+infection_control,抗菌药物使用强度,45.2,DDD,2024年,用药管理
+infection_control,院感暴发事件数,0,起,2024年,重大事件
+infection_control,导尿管相关感染发生率,1.8,千分率,2024年,器械相关
+infection_control,呼吸机相关肺炎发生率,3.2,千分率,2024年,器械相关
+infection_control,中央导管相关血流感染发生率,0.9,千分率,2024年,器械相关
+infection_control,感染性废物分类准确率,96.5,%,2024年,废物管理
+infection_control,消毒物品合格率,99.8,%,2024年,消毒质量
+infection_control,无菌物品管理合格率,99.5,%,2024年,无菌管理
+infection_control,传染病网络直报及时率,98.2,%,2024年,报告管理
+infection_control,院感监测覆盖率,100,%,2024年,监测管理

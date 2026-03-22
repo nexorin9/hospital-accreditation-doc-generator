@@ -1,0 +1,69 @@
+{
+  "hospital_info": {
+    "name": "示例三级医院",
+    "level": "三级甲等",
+    "bed_count": 1500,
+    "report_period": "2024年度"
+  },
+  "dimensions": {
+    "medical_quality": {
+      "description": "医疗质量管理与持续改进",
+      "indicators": [
+        {"name": "平均住院日", "value": 7.2, "unit": "天", "standard": "<8天", "status": "达标"},
+        {"name": "药占比", "value": 28.5, "unit": "%", "standard": "<30%", "status": "达标"},
+        {"name": "手术并发症发生率", "value": 1.2, "unit": "%", "standard": "<2%", "status": "达标"},
+        {"name": "住院死亡率", "value": 0.45, "unit": "%", "standard": "<1%", "status": "达标"},
+        {"name": "大型检查阳性率", "value": 85.3, "unit": "%", "standard": ">80%", "status": "达标"},
+        {"name": "急诊抢救成功率", "value": 96.8, "unit": "%", "standard": ">95%", "status": "达标"},
+        {"name": "入院诊断符合率", "value": 98.2, "unit": "%", "standard": ">95%", "status": "达标"},
+        {"name": "手术总量", "value": 12580, "unit": "例", "standard": "基准值", "status": "参考"},
+        {"name": "平均每日住院人数", "value": 1250, "unit": "人", "standard": "基准值", "status": "参考"},
+        {"name": "再入院率（30天）", "value": 3.2, "unit": "%", "standard": "<5%", "status": "达标"}
+      ]
+    },
+    "nursing": {
+      "description": "护理管理与质量持续改进",
+      "indicators": [
+        {"name": "床护比", "value": 0.61, "unit": "比值", "standard": "≥0.6", "status": "达标"},
+        {"name": "病房翻身率", "value": 92.5, "unit": "%", "standard": ">90%", "status": "达标"},
+        {"name": "导尿管相关尿路感染发生率", "value": 0.8, "unit": "千分率", "standard": "<1‰", "status": "达标"},
+        {"name": "中心静脉导管相关血流感染发生率", "value": 0.5, "unit": "千分率", "standard": "<1‰", "status": "达标"},
+        {"name": "呼吸机相关肺炎发生率", "value": 1.2, "unit": "千分率", "standard": "<2‰", "status": "达标"},
+        {"name": "压疮发生率", "value": 0.3, "unit": "%", "standard": "<0.5%", "status": "达标"},
+        {"name": "护理满意度", "value": 95.2, "unit": "%", "standard": ">90%", "status": "达标"},
+        {"name": "护患比（日班）", "value": 12, "unit": "比值", "standard": "1:12", "status": "达标"}
+      ]
+    },
+    "infection_control": {
+      "description": "医院感染管理与防控",
+      "indicators": [
+        {"name": "医院感染发生率", "value": 0.85, "unit": "%", "standard": "<1%", "status": "达标"},
+        {"name": "手卫生依从率", "value": 88.6, "unit": "%", "standard": ">85%", "status": "达标"},
+        {"name": "ICU器械相关感染发生率", "value": 2.1, "unit": "千分率", "standard": "<3‰", "status": "达标"},
+        {"name": "手术部位感染率", "value": 0.6, "unit": "%", "standard": "<1%", "status": "达标"},
+        {"name": "多重耐药菌检出率", "value": 12.3, "unit": "%", "standard": "<15%", "status": "达标"},
+        {"name": "抗菌药物使用强度", "value": 45.2, "unit": "DDD", "standard": "<50DDD", "status": "达标"},
+        {"name": "院感暴发事件数", "value": 0, "unit": "起", "standard": "0起", "status": "达标"}
+      ]
+    },
+    "medical_safety": {
+      "description": "医疗安全管理",
+      "indicators": [
+        {"name": "药品不良反应报告率", "value": 0.28, "unit": "%", "standard": ">0.2%", "status": "达标"},
+        {"name": "医疗器械不良事件报告率", "value": 0.15, "unit": "%", "standard": ">0.1%", "status": "达标"},
+        {"name": "输血反应发生率", "value": 0.08, "unit": "%", "standard": "<0.5%", "status": "达标"},
+        {"name": "严重医疗质量安全事件发生数", "value": 0, "unit": "例", "standard": "0例", "status": "达标"},
+        {"name": "患者跌倒发生率", "value": 0.22, "unit": "%", "standard": "<0.5%", "status": "达标"},
+        {"name": "患者身份识别正确率", "value": 99.95, "unit": "%", "standard": "100%", "status": "基本达标"},
+        {"name": "手术安全核查正确率", "value": 99.88, "unit": "%", "standard": "100%", "status": "基本达标"}
+      ]
+    }
+  },
+  "summary": {
+    "total_indicators": 35,
+    "compliant_count": 33,
+    "basic_compliant_count": 2,
+    "non_compliant_count": 0,
+    "compliance_rate": 100
+  }
+}

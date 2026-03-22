@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>等级评审材料生成与校验系统</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: "Microsoft YaHei", "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .tab {
+            padding: 12px 24px;
+            border: none;
+            background: #f0f0f0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        .tab:hover {
+            background: #e0e0e0;
+        }
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+        .form-group input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px dashed #667eea;
+            border-radius: 8px;
+            background: #f8f8ff;
+        }
+        .form-group input[type="text"],
+        .form-group input[type="number"],
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .form-group textarea {
+            min-height: 200px;
+            font-family: monospace;
+        }
+        .dimensions {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .dimension-card {
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        .dimension-card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+        .dimension-card.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, rgba(102,126,234,0.1) 0%, rgba(118,75,162,0.1) 100%);
+        }
+        .dimension-card input {
+            display: none;
+        }
+        .dimension-card .icon {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        .dimension-card .name {
+            font-weight: 600;
+            color: #333;
+        }
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102,126,234,0.4);
+        }
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+        }
+        .btn-info:hover {
+            background: #138496;
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .result-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            display: none;
+        }
+        .result-section.show {
+            display: block;
+        }
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .result-content {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        .result-html {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+        }
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .summary-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        .summary-card.success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+        .summary-card.danger {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+        }
+        .summary-card .number {
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+        .summary-card .label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+        .loading.show {
+            display: block;
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .alert-error {
+            background: #ffe6e6;
+            color: #c00;
+            border: 1px solid #fcc;
+        }
+        .alert-success {
+            background: #e6ffe6;
+            color: #0c0;
+            border: 1px solid #cfc;
+        }
+        .indicator-preview {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 10px;
+            font-size: 13px;
+        }
+        .indicator-item {
+            padding: 8px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .indicator-item:last-child {
+            border-bottom: none;
+        }
+        .help-text {
+            font-size: 13px;
+            color: #888;
+            margin-top: 5px;
+        }
+        .file-info {
+            font-size: 13px;
+            color: #666;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 等级评审材料生成与校验系统</h1>
+            <p>从医院指标数据自动生成符合等级评审格式要求的文字材料，并校验数值一致性</p>
+        </div>
+
+        <div class="card">
+            <div class="tabs">
+                <button class="tab active" data-tab="generate">📝 生成文档</button>
+                <button class="tab" data-tab="verify">🔍 校验文档</button>
+                <button class="tab" data-tab="pipeline">🔄 完整流程</button>
+                <button class="tab" data-tab="stream">🌊 流式生成</button>
+            </div>
+
+            <!-- 生成文档 -->
+            <div id="tab-generate" class="tab-content active">
+                <h3>📝 生成评审文档</h3>
+                <p class="help-text">上传包含指标数据的 CSV/Excel 文件，选择要生成的维度，系统将自动生成评审材料文档。</p>
+
+                <div class="form-group">
+                    <label>上传指标数据文件</label>
+                    <input type="file" id="file-upload" accept=".csv,.xlsx,.xls">
+                    <div id="file-info" class="file-info"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>或直接输入指标数据（JSON 格式）</label>
+                    <textarea id="indicators-json" placeholder='[{"dimension": "medical_quality", "indicator": "平均住院日", "value": 7.2, "unit": "天", "period": "2024年"}, ...]'></textarea>
+                    <p class="help-text">支持 JSON 格式的指标数组，每项包含 dimension, indicator, value, unit, period, category 字段</p>
+                </div>
+
+                <div class="form-group">
+                    <label>选择评审维度</label>
+                    <div class="dimensions">
+                        <label class="dimension-card" data-dim="all">
+                            <input type="radio" name="dim-generate" value="all" checked>
+                            <div class="icon">📋</div>
+                            <div class="name">全部维度</div>
+                        </label>
+                        <label class="dimension-card" data-dim="medical_quality">
+                            <input type="radio" name="dim-generate" value="medical_quality">
+                            <div class="icon">🏥</div>
+                            <div class="name">医疗质量</div>
+                        </label>
+                        <label class="dimension-card" data-dim="nursing">
+                            <input type="radio" name="dim-generate" value="nursing">
+                            <div class="icon">💉</div>
+                            <div class="name">护理管理</div>
+                        </label>
+                        <label class="dimension-card" data-dim="infection_control">
+                            <input type="radio" name="dim-generate" value="infection_control">
+                            <div class="icon">🦠</div>
+                            <div class="name">院感控制</div>
+                        </label>
+                        <label class="dimension-card" data-dim="medical_safety">
+                            <input type="radio" name="dim-generate" value="medical_safety">
+                            <div class="icon">🔒</div>
+                            <div class="name">医疗安全管理</div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>选择模型</label>
+                    <select id="model-select">
+                        <option value="gpt-4o">GPT-4o (OpenAI)</option>
+                        <option value="gpt-4o-mini">GPT-4o-mini (OpenAI)</option>
+                        <option value="claude-3-5-sonnet-20241022">Claude 3.5 Sonnet (Anthropic)</option>
+                        <option value="claude-3-haiku-20240307">Claude 3 Haiku (Anthropic)</option>
+                    </select>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-primary" id="btn-generate" onclick="generateDocument()">🚀 生成文档</button>
+                    <button class="btn btn-secondary" onclick="resetForm('generate')">🔄 重置</button>
+                </div>
+            </div>
+
+            <!-- 校验文档 -->
+            <div id="tab-verify" class="tab-content">
+                <h3>🔍 校验文档一致性</h3>
+                <p class="help-text">输入已生成的评审文档和对应的指标数据，系统将检查文档中的数值与源数据是否一致。</p>
+
+                <div class="form-group">
+                    <label>评审文档文本</label>
+                    <textarea id="verify-document" placeholder="粘贴要校验的评审文档文本..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>指标数据（JSON 格式）</label>
+                    <textarea id="verify-indicators" placeholder='[{"indicator": "平均住院日", "value": 7.2, "unit": "天"}, ...]'></textarea>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-primary" id="btn-verify" onclick="verifyDocument()">🔍 开始校验</button>
+                    <button class="btn btn-secondary" onclick="resetForm('verify')">🔄 重置</button>
+                </div>
+            </div>
+
+            <!-- 完整流程 -->
+            <div id="tab-pipeline" class="tab-content">
+                <h3>🔄 完整流程（生成 + 校验）</h3>
+                <p class="help-text">上传指标数据，一步完成文档生成和数值校验，直接查看最终结果报告。</p>
+
+                <div class="form-group">
+                    <label>上传指标数据文件</label>
+                    <input type="file" id="pipeline-file-upload" accept=".csv,.xlsx,.xls">
+                </div>
+
+                <div class="form-group">
+                    <label>或直接输入指标数据（JSON 格式）</label>
+                    <textarea id="pipeline-indicators" placeholder='[{"dimension": "medical_quality", "indicator": "平均住院日", "value": 7.2, "unit": "天"}, ...]'></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>选择评审维度</label>
+                    <div class="dimensions">
+                        <label class="dimension-card" data-dim="all">
+                            <input type="radio" name="dim-pipeline" value="all" checked>
+                            <div class="icon">📋</div>
+                            <div class="name">全部维度</div>
+                        </label>
+                        <label class="dimension-card" data-dim="medical_quality">
+                            <input type="radio" name="dim-pipeline" value="medical_quality">
+                            <div class="icon">🏥</div>
+                            <div class="name">医疗质量</div>
+                        </label>
+                        <label class="dimension-card" data-dim="nursing">
+                            <input type="radio" name="dim-pipeline" value="nursing">
+                            <div class="icon">💉</div>
+                            <div class="name">护理管理</div>
+                        </label>
+                        <label class="dimension-card" data-dim="infection_control">
+                            <input type="radio" name="dim-pipeline" value="infection_control">
+                            <div class="icon">🦠</div>
+                            <div class="name">院感控制</div>
+                        </label>
+                        <label class="dimension-card" data-dim="medical_safety">
+                            <input type="radio" name="dim-pipeline" value="medical_safety">
+                            <div class="icon">🔒</div>
+                            <div class="name">医疗安全管理</div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>选择模型</label>
+                    <select id="pipeline-model-select">
+                        <option value="gpt-4o">GPT-4o (OpenAI)</option>
+                        <option value="gpt-4o-mini">GPT-4o-mini (OpenAI)</option>
+                        <option value="claude-3-5-sonnet-20241022">Claude 3.5 Sonnet (Anthropic)</option>
+                        <option value="claude-3-haiku-20240307">Claude 3 Haiku (Anthropic)</option>
+                    </select>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-primary" id="btn-pipeline" onclick="runPipeline()">🚀 执行完整流程</button>
+                    <button class="btn btn-info" id="btn-async" onclick="submitAsyncTask()">⚡ 异步执行</button>
+                    <button class="btn btn-secondary" onclick="resetForm('pipeline')">🔄 重置</button>
+                </div>
+            </div>
+
+            <!-- 流式生成 -->
+            <div id="tab-stream" class="tab-content">
+                <h3>🌊 流式生成文档</h3>
+                <p class="help-text">实时查看文档生成过程，支持中断和重连。</p>
+
+                <div class="form-group">
+                    <label>上传指标数据文件</label>
+                    <input type="file" id="stream-file-upload" accept=".csv,.xlsx,.xls">
+                    <div id="stream-file-info" class="file-info"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>或直接输入指标数据（JSON 格式）</label>
+                    <textarea id="stream-indicators" placeholder='[{"dimension": "medical_quality", "indicator": "平均住院日", "value": 7.2, "unit": "天", "period": "2024年"}, ...]'></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>选择评审维度</label>
+                    <div class="dimensions">
+                        <label class="dimension-card" data-dim="all">
+                            <input type="radio" name="dim-stream" value="all" checked>
+                            <div class="icon">📋</div>
+                            <div class="name">全部维度</div>
+                        </label>
+                        <label class="dimension-card" data-dim="medical_quality">
+                            <input type="radio" name="dim-stream" value="medical_quality">
+                            <div class="icon">🏥</div>
+                            <div class="name">医疗质量</div>
+                        </label>
+                        <label class="dimension-card" data-dim="nursing">
+                            <input type="radio" name="dim-stream" value="nursing">
+                            <div class="icon">💉</div>
+                            <div class="name">护理管理</div>
+                        </label>
+                        <label class="dimension-card" data-dim="infection_control">
+                            <input type="radio" name="dim-stream" value="infection_control">
+                            <div class="icon">🦠</div>
+                            <div class="name">院感控制</div>
+                        </label>
+                        <label class="dimension-card" data-dim="medical_safety">
+                            <input type="radio" name="dim-stream" value="medical_safety">
+                            <div class="icon">🔒</div>
+                            <div class="name">医疗安全管理</div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>选择模型</label>
+                    <select id="stream-model-select">
+                        <option value="gpt-4o">GPT-4o (OpenAI)</option>
+                        <option value="gpt-4o-mini">GPT-4o-mini (OpenAI)</option>
+                        <option value="claude-3-5-sonnet-20241022">Claude 3.5 Sonnet (Anthropic)</option>
+                        <option value="claude-3-haiku-20240307">Claude 3 Haiku (Anthropic)</option>
+                    </select>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-primary" id="btn-stream-start" onclick="startStreamGenerate()">▶️ 开始流式生成</button>
+                    <button class="btn btn-secondary" id="btn-stream-stop" onclick="stopStreamGenerate()" disabled>⏹️ 停止</button>
+                    <button class="btn btn-secondary" onclick="resetForm('stream')">🔄 重置</button>
+                </div>
+
+                <!-- 流式输出区域 -->
+                <div id="stream-output" style="margin-top: 20px; display: none;">
+                    <h4>📤 实时生成内容</h4>
+                    <div id="stream-content" class="result-content" style="max-height: 400px; background: #f8f9fa; border: 1px solid #dee2e6; padding: 15px; border-radius: 8px; font-family: monospace; white-space: pre-wrap; overflow-y: auto;"></div>
+                    <div style="margin-top: 10px; font-size: 13px; color: #666;">
+                        <span id="stream-status">等待开始...</span>
+                        <span id="stream-chunks" style="margin-left: 20px;"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div id="loading" class="card loading">
+            <div class="spinner"></div>
+            <p id="loading-text">正在处理，请稍候...</p>
+        </div>
+
+        <!-- 错误提示 -->
+        <div id="error-alert" class="card alert alert-error" style="display:none;">
+            <strong>错误：</strong><span id="error-message"></span>
+        </div>
+
+        <!-- 结果区域 -->
+        <div id="result-section" class="result-section">
+            <div class="result-header">
+                <h3 id="result-title">处理结果</h3>
+                <div>
+                    <button class="btn btn-secondary" onclick="downloadResult('txt')">📥 下载 TXT</button>
+                    <button class="btn btn-secondary" onclick="downloadResult('json')">📥 下载 JSON</button>
+                </div>
+            </div>
+
+            <!-- 摘要卡片 -->
+            <div id="summary-cards" class="summary-cards" style="display:none;"></div>
+
+            <!-- 生成的文档 -->
+            <div id="generated-document" style="display:none;">
+                <h4>📄 生成的评审文档</h4>
+                <div id="document-content" class="result-content"></div>
+            </div>
+
+            <!-- 校验报告 -->
+            <div id="verification-report" style="display:none;">
+                <h4>🔍 校验报告</h4>
+                <div id="report-html" class="result-html"></div>
+            </div>
+
+            <!-- 文本报告 -->
+            <div id="text-report" style="display:none;">
+                <h4>📊 文本报告</h4>
+                <div id="report-text" class="result-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+            });
+        });
+
+        // Dimension card selection
+        document.querySelectorAll('.dimension-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const parent = card.closest('.dimensions');
+                parent.querySelectorAll('.dimension-card').forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+            });
+        });
+
+        // File upload preview
+        document.getElementById('file-upload').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    document.getElementById('file-info').innerHTML =
+                        `✅ 已上传: ${result.filename} (${result.row_count} 行数据)`;
+                } else {
+                    document.getElementById('file-info').innerHTML =
+                        `❌ 上传失败: ${result.error}`;
+                }
+            } catch (err) {
+                document.getElementById('file-info').innerHTML = `❌ 上传失败: ${err.message}`;
+            }
+        });
+
+        // Get selected dimension
+        function getSelectedDimension(namePrefix) {
+            const checked = document.querySelector(`input[name="${namePrefix}"]:checked`);
+            return checked ? checked.value : 'all';
+        }
+
+        // Show/hide loading
+        function showLoading(text = '正在处理，请稍候...') {
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('loading-text').textContent = text;
+            document.getElementById('error-alert').style.display = 'none';
+            document.getElementById('result-section').classList.remove('show');
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').classList.remove('show');
+        }
+
+        function showError(message) {
+            document.getElementById('error-alert').style.display = 'block';
+            document.getElementById('error-message').textContent = message;
+        }
+
+        function showResult() {
+            document.getElementById('result-section').classList.add('show');
+        }
+
+        // Generate document
+        async function generateDocument() {
+            const indicators = document.getElementById('indicators-json').value.trim();
+            const fileInput = document.getElementById('file-upload');
+            const dimensions = getSelectedDimension('dim-generate');
+            const model = document.getElementById('model-select').value;
+
+            // 验证输入
+            if (!indicators && (!fileInput.files || fileInput.files.length === 0)) {
+                showError('请上传文件或输入指标数据');
+                return;
+            }
+
+            showLoading('正在生成文档，请稍候...');
+
+            try {
+                const data = {
+                    dimensions: dimensions,
+                    model: model,
+                };
+
+                if (indicators) {
+                    data.indicators_json = indicators;
+                }
+
+                if (fileInput.files && fileInput.files.length > 0) {
+                    data.filename = fileInput.files[0].name;
+                }
+
+                const response = await fetch('/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                hideLoading();
+
+                if (result.success) {
+                    document.getElementById('document-content').textContent = result.document;
+                    document.getElementById('generated-document').style.display = 'block';
+                    document.getElementById('verification-report').style.display = 'none';
+                    document.getElementById('text-report').style.display = 'none';
+                    document.getElementById('summary-cards').style.display = 'none';
+                    showResult();
+                } else {
+                    showError(result.error || '生成失败');
+                }
+            } catch (err) {
+                hideLoading();
+                showError(err.message);
+            }
+        }
+
+        // Verify document
+        async function verifyDocument() {
+            const document = document.getElementById('verify-document').value.trim();
+            const indicators = document.getElementById('verify-indicators').value.trim();
+
+            if (!document) {
+                showError('请输入要校验的文档');
+                return;
+            }
+            if (!indicators) {
+                showError('请输入指标数据');
+                return;
+            }
+
+            showLoading('正在校验文档，请稍候...');
+
+            try {
+                const data = {
+                    document: document,
+                    indicators_json: indicators
+                };
+
+                const response = await fetch('/verify', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                hideLoading();
+
+                if (result.success) {
+                    // 显示摘要卡片
+                    const summary = result.summary;
+                    document.getElementById('summary-cards').innerHTML = `
+                        <div class="summary-card">
+                            <div class="number">${summary.total}</div>
+                            <div class="label">总指标数</div>
+                        </div>
+                        <div class="summary-card success">
+                            <div class="number">${summary.consistent}</div>
+                            <div class="label">一致</div>
+                        </div>
+                        <div class="summary-card danger">
+                            <div class="number">${summary.inconsistent}</div>
+                            <div class="label">不一致</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="number">${summary.consistency_rate}%</div>
+                            <div class="label">一致率</div>
+                        </div>
+                    `;
+                    document.getElementById('summary-cards').style.display = 'grid';
+
+                    // 显示 HTML 报告
+                    document.getElementById('report-html').innerHTML = result.html_report;
+                    document.getElementById('verification-report').style.display = 'block';
+
+                    // 存储文本报告供下载
+                    window.lastTextReport = result.text_report;
+
+                    document.getElementById('generated-document').style.display = 'none';
+                    document.getElementById('text-report').style.display = 'none';
+                    showResult();
+                } else {
+                    showError(result.error || '校验失败');
+                }
+            } catch (err) {
+                hideLoading();
+                showError(err.message);
+            }
+        }
+
+        // Run pipeline
+        async function runPipeline() {
+            const indicators = document.getElementById('pipeline-indicators').value.trim();
+            const fileInput = document.getElementById('pipeline-file-upload');
+            const dimensions = getSelectedDimension('dim-pipeline');
+            const model = document.getElementById('pipeline-model-select').value;
+
+            if (!indicators && (!fileInput.files || fileInput.files.length === 0)) {
+                showError('请上传文件或输入指标数据');
+                return;
+            }
+
+            showLoading('正在执行完整流程，请稍候...');
+
+            try {
+                const data = {
+                    dimensions: dimensions,
+                    model: model,
+                };
+
+                if (indicators) {
+                    data.indicators_json = indicators;
+                }
+
+                if (fileInput.files && fileInput.files.length > 0) {
+                    data.filename = fileInput.files[0].name;
+                }
+
+                const response = await fetch('/pipeline', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                hideLoading();
+
+                if (result.success) {
+                    // 显示摘要卡片
+                    const summary = result.summary;
+                    document.getElementById('summary-cards').innerHTML = `
+                        <div class="summary-card">
+                            <div class="number">${summary.total}</div>
+                            <div class="label">校验指标数</div>
+                        </div>
+                        <div class="summary-card success">
+                            <div class="number">${summary.consistent}</div>
+                            <div class="label">一致</div>
+                        </div>
+                        <div class="summary-card danger">
+                            <div class="number">${summary.inconsistent}</div>
+                            <div class="label">不一致</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="number">${summary.consistency_rate}%</div>
+                            <div class="label">一致率</div>
+                        </div>
+                    `;
+                    document.getElementById('summary-cards').style.display = 'grid';
+
+                    // 显示生成的文档
+                    document.getElementById('document-content').textContent = result.document;
+                    document.getElementById('generated-document').style.display = 'block';
+
+                    // 显示校验报告
+                    document.getElementById('report-html').innerHTML = result.verification_html;
+                    document.getElementById('verification-report').style.display = 'block';
+
+                    document.getElementById('text-report').style.display = 'none';
+                    showResult();
+                } else {
+                    showError(result.error || '执行失败');
+                }
+            } catch (err) {
+                hideLoading();
+                showError(err.message);
+            }
+        }
+
+        // Submit async task and poll for status
+        async function submitAsyncTask(usePipeline = false) {
+            const indicators = document.getElementById('pipeline-indicators').value.trim();
+            const fileInput = document.getElementById('pipeline-file-upload');
+            const dimensions = getSelectedDimension('dim-pipeline');
+            const model = document.getElementById('pipeline-model-select').value;
+
+            if (!indicators && (!fileInput.files || fileInput.files.length === 0)) {
+                showError('请上传文件或输入指标数据');
+                return;
+            }
+
+            showLoading('正在提交任务...');
+
+            try {
+                const data = {
+                    dimensions: dimensions,
+                    model: model,
+                };
+
+                if (indicators) {
+                    data.indicators_json = indicators;
+                }
+
+                if (fileInput.files && fileInput.files.length > 0) {
+                    data.filename = fileInput.files[0].name;
+                }
+
+                // 提交生成任务
+                const response = await fetch('/api/task/submit-generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                hideLoading();
+
+                if (result.success) {
+                    const taskId = result.task_id;
+                    showLoading('任务已提交，正在处理中...');
+                    pollTaskStatus(taskId);
+                } else {
+                    showError(result.error || '任务提交失败');
+                }
+            } catch (err) {
+                hideLoading();
+                showError(err.message);
+            }
+        }
+
+        // Poll task status
+        async function pollTaskStatus(taskId) {
+            const pollInterval = 2000; // 2秒轮询一次
+            const maxPolls = 150; // 最多轮询5分钟 (150 * 2s = 300s)
+            let pollCount = 0;
+
+            const poll = async () => {
+                try {
+                    const response = await fetch(`/api/task/${taskId}`);
+                    const result = await response.json();
+
+                    if (result.success && result.task) {
+                        const task = result.task;
+                        const status = task.status;
+
+                        // 更新进度显示
+                        if (task.progress !== undefined && task.progress > 0) {
+                            showLoading(`处理中... ${Math.round(task.progress * 100)}%`);
+                        }
+
+                        if (status === 'completed') {
+                            hideLoading();
+                            if (task.result) {
+                                displayTaskResult(task.result);
+                            }
+                            return;
+                        } else if (status === 'failed') {
+                            hideLoading();
+                            showError(task.error || '任务执行失败');
+                            return;
+                        } else if (status === 'cancelled') {
+                            hideLoading();
+                            showError('任务已取消');
+                            return;
+                        }
+
+                        pollCount++;
+                        if (pollCount >= maxPolls) {
+                            hideLoading();
+                            showError('任务超时');
+                            return;
+                        }
+
+                        // 继续轮询
+                        setTimeout(poll, pollInterval);
+                    } else {
+                        hideLoading();
+                        showError(result.error || '获取任务状态失败');
+                    }
+                } catch (err) {
+                    hideLoading();
+                    showError(err.message);
+                }
+            };
+
+            poll();
+        }
+
+        // Display task result
+        function displayTaskResult(result) {
+            if (result.document) {
+                document.getElementById('document-content').textContent = result.document;
+                document.getElementById('generated-document').style.display = 'block';
+            }
+
+            document.getElementById('verification-report').style.display = 'none';
+            document.getElementById('text-report').style.display = 'none';
+            document.getElementById('summary-cards').style.display = 'none';
+
+            if (result.mock) {
+                showError('使用了模拟模式：' + (result.error || '请配置真实 API key'));
+            }
+
+            showResult();
+        }
+
+        // Download result
+        function downloadResult(format) {
+            if (format === 'txt') {
+                const content = window.lastTextReport || document.getElementById('document-content').textContent;
+                const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'accreditation_report.txt';
+                a.click();
+                URL.revokeObjectURL(url);
+            } else if (format === 'json') {
+                const content = {
+                    document: document.getElementById('document-content').textContent,
+                    timestamp: new Date().toISOString()
+                };
+                const blob = new Blob([JSON.stringify(content, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'accreditation_report.json';
+                a.click();
+                URL.revokeObjectURL(url);
+            }
+        }
+
+        // Reset form
+        function resetForm(tab) {
+            if (tab === 'generate') {
+                document.getElementById('indicators-json').value = '';
+                document.getElementById('file-upload').value = '';
+                document.getElementById('file-info').innerHTML = '';
+            } else if (tab === 'verify') {
+                document.getElementById('verify-document').value = '';
+                document.getElementById('verify-indicators').value = '';
+            } else if (tab === 'pipeline') {
+                document.getElementById('pipeline-indicators').value = '';
+                document.getElementById('pipeline-file-upload').value = '';
+            } else if (tab === 'stream') {
+                document.getElementById('stream-indicators').value = '';
+                document.getElementById('stream-file-upload').value = '';
+                document.getElementById('stream-file-info').innerHTML = '';
+                stopStreamGenerate();
+            }
+        }
+
+        // 流式生成相关变量
+        let streamEventSource = null;
+        let streamFullContent = '';
+
+        // 开始流式生成
+        function startStreamGenerate() {
+            const indicators = document.getElementById('stream-indicators').value.trim();
+            const fileInput = document.getElementById('stream-file-upload');
+            const dimensions = getSelectedDimension('dim-stream');
+            const model = document.getElementById('stream-model-select').value;
+
+            // 验证输入
+            if (!indicators && (!fileInput.files || fileInput.files.length === 0)) {
+                showError('请上传文件或输入指标数据');
+                return;
+            }
+
+            // 如果有文件，先上传
+            if (fileInput.files && fileInput.files.length > 0) {
+                uploadFileForStream(fileInput.files[0], indicators, dimensions, model);
+            } else {
+                startStream(indicators, dimensions, model);
+            }
+        }
+
+        // 上传文件后开始流式生成
+        async function uploadFileForStream(file, indicatorsJson, dimensions, model) {
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    // 使用上传文件中的指标数据，合并用户输入的 JSON
+                    let combinedIndicators = indicatorsJson;
+
+                    if (result.indicators && result.indicators.length > 0) {
+                        // 如果用户也输入了 JSON，合并
+                        if (indicatorsJson) {
+                            try {
+                                const userIndicators = JSON.parse(indicatorsJson);
+                                combinedIndicators = JSON.stringify([...result.indicators, ...userIndicators]);
+                            } catch (e) {
+                                combinedIndicators = JSON.stringify(result.indicators);
+                            }
+                        } else {
+                            combinedIndicators = JSON.stringify(result.indicators);
+                        }
+                    }
+
+                    document.getElementById('stream-file-info').innerHTML =
+                        `✅ 已加载: ${result.filename} (${result.total_count} 条指标)`;
+
+                    startStream(combinedIndicators, dimensions, model);
+                } else {
+                    showError('上传文件失败: ' + result.error);
+                }
+            } catch (err) {
+                showError('上传文件失败: ' + err.message);
+            }
+        }
+
+        // 开始流式生成
+        function startStream(indicatorsJson, dimensions, model) {
+            // 重置状态
+            streamFullContent = '';
+            document.getElementById('stream-content').textContent = '';
+            document.getElementById('stream-status').textContent = '正在连接...';
+            document.getElementById('stream-chunks').textContent = '';
+            document.getElementById('stream-output').style.display = 'block';
+
+            // 禁用开始按钮，启用停止按钮
+            document.getElementById('btn-stream-start').disabled = true;
+            document.getElementById('btn-stream-stop').disabled = false;
+
+            // 构建请求数据
+            const data = {
+                dimensions: dimensions,
+                model: model,
+                indicators_json: indicatorsJson,
+            };
+
+            // 使用 EventSource 进行流式请求
+            // 注意：EventSource 不支持 POST，需要使用 fetch + ReadableStream
+            fetchStreamWithFetch(data);
+        }
+
+        // 使用 fetch + ReadableStream 实现流式请求（支持 POST）
+        async function fetchStreamWithFetch(data) {
+            try {
+                document.getElementById('stream-status').textContent = '正在生成...';
+
+                const response = await fetch('/stream-generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data),
+                });
+
+                if (!response.ok) {
+                    throw new Error('请求失败: ' + response.status);
+                }
+
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let buffer = '';
+                let chunkCount = 0;
+
+                while (true) {
+                    const { done, value } = await reader.read();
+
+                    if (done) {
+                        break;
+                    }
+
+                    buffer += decoder.decode(value, { stream: true });
+                    const lines = buffer.split('\n');
+                    buffer = lines.pop() || '';
+
+                    for (const line of lines) {
+                        if (line.startsWith('event:')) {
+                            const eventType = line.slice(6).trim();
+                            continue;
+                        }
+
+                        if (line.startsWith('data:')) {
+                            const dataStr = line.slice(5).trim();
+                            if (!dataStr) continue;
+
+                            try {
+                                const jsonData = JSON.parse(dataStr);
+
+                                // 根据事件类型处理
+                                if (jsonData.status === 'started') {
+                                    document.getElementById('stream-status').textContent = '开始生成...';
+                                } else if (jsonData.type === 'chunk') {
+                                    chunkCount++;
+                                    streamFullContent = jsonData.full_content || streamFullContent + (jsonData.content || '');
+                                    document.getElementById('stream-content').textContent = streamFullContent;
+                                    document.getElementById('stream-status').textContent = '生成中...';
+                                    document.getElementById('stream-chunks').textContent = `已生成 ${chunkCount} 个片段`;
+
+                                    // 滚动到底部
+                                    const contentEl = document.getElementById('stream-content');
+                                    contentEl.scrollTop = contentEl.scrollHeight;
+                                } else if (jsonData.status === 'completed') {
+                                    document.getElementById('stream-status').textContent = '✅ 生成完成';
+                                    if (jsonData.mock) {
+                                        document.getElementById('stream-status').textContent += ' (模拟模式)';
+                                    }
+                                    document.getElementById('stream-chunks').textContent = `共 ${jsonData.total_chunks} 个片段`;
+                                    streamFullContent = jsonData.full_content || streamFullContent;
+                                    document.getElementById('stream-content').textContent = streamFullContent;
+                                } else if (jsonData.status === 'error') {
+                                    document.getElementById('stream-status').textContent = '❌ 错误: ' + (jsonData.error || '未知错误');
+                                }
+                            } catch (e) {
+                                // 忽略解析错误
+                            }
+                        }
+                    }
+                }
+
+                // 确保最后一次缓冲被处理
+                if (buffer.startsWith('data:')) {
+                    const dataStr = buffer.slice(5).trim();
+                    if (dataStr) {
+                        try {
+                            const jsonData = JSON.parse(dataStr);
+                            if (jsonData.full_content) {
+                                document.getElementById('stream-content').textContent = jsonData.full_content;
+                            }
+                        } catch (e) {}
+                    }
+                }
+
+            } catch (err) {
+                document.getElementById('stream-status').textContent = '❌ 连接错误: ' + err.message;
+            } finally {
+                // 恢复按钮状态
+                document.getElementById('btn-stream-start').disabled = false;
+                document.getElementById('btn-stream-stop').disabled = true;
+            }
+        }
+
+        // 停止流式生成
+        function stopStreamGenerate() {
+            // 关闭 EventSource
+            if (streamEventSource) {
+                streamEventSource.close();
+                streamEventSource = null;
+            }
+
+            document.getElementById('stream-status').textContent = '⏹️ 已停止';
+            document.getElementById('btn-stream-start').disabled = false;
+            document.getElementById('btn-stream-stop').disabled = true;
+        }
+
+        // File upload preview for stream tab
+        document.getElementById('stream-file-upload').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    document.getElementById('stream-file-info').innerHTML =
+                        `✅ 已上传: ${result.filename} (${result.row_count} 行数据)`;
+                } else {
+                    document.getElementById('stream-file-info').innerHTML =
+                        `❌ 上传失败: ${result.error}`;
+                }
+            } catch (err) {
+                document.getElementById('stream-file-info').innerHTML = `❌ 上传失败: ${err.message}`;
+            }
+        });
+    </script>
+</body>
+</html>

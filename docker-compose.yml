@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    container_name: hospital-accreditation-app
+    ports:
+      - "8000:8000"
+      - "5000:5000"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - LLM_MODEL_DEFAULT=${LLM_MODEL_DEFAULT:-gpt-4o}
+      - DATABASE_URL=${DATABASE_URL:-}
+    env_file:
+      - .env
+    volumes:
+      # Mount local data directory for persistent storage
+      - ./data:/app/data
+      # Mount output directory
+      - ./output:/app/output
+      # Mount audit logs
+      - hospital-accreditation-logs:/root/.hospital_accreditation
+    stdin_open: true
+    tty: true
+    networks:
+      - hospital-accreditation-network
+    depends_on:
+      db:
+        condition: service_optional
+
+  # Optional PostgreSQL database (disabled by default)
+  db:
+    image: postgres:16-alpine
+    container_name: hospital-accreditation-db
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-hospital}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-hospital}
+      - POSTGRES_DB:${POSTGRES_DB:-hospital_accreditation}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - hospital-accreditation-network
+    profiles:
+      - with-db
+
+networks:
+  hospital-accreditation-network:
+    driver: bridge
+
+volumes:
+  hospital-accreditation-logs:
+  postgres-data:

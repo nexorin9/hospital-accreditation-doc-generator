@@ -1,0 +1,1 @@
+"""Hospital Accreditation Doc Generator"""

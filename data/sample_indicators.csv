@@ -1,0 +1,16 @@
+dimension,indicator,value,unit,period,category
+medical_quality,平均住院日,7.2,天,2024年,效率指标
+medical_quality,药占比,28.5,%,2024年,费用指标
+medical_quality,手术并发症发生率,1.2,%,2024年,质量指标
+medical_quality,住院死亡率,0.45,%,2024年,质量指标
+medical_quality,大型检查阳性率,85.3,%,2024年,诊断质量
+medical_quality,急诊抢救成功率,96.8,%,2024年,急救质量
+medical_quality,入院诊断符合率,98.2,%,2024年,诊断质量
+medical_quality,手术总量,12580,例,2024年,工作量
+medical_quality,平均每日住院人数,1250,人,2024年,工作量
+medical_quality,再入院率（30天）,3.2,%,2024年,质量指标
+medical_quality,住院患者抗菌药物使用率,42.8,%,2024年,用药管理
+medical_quality,一级护理占比,18.5,%,2024年,护理质量
+medical_quality,病案首页填写完整率,99.2,%,2024年,病历质量
+medical_quality,医疗纠纷发生率,0.15,%,2024年,安全指标
+medical_quality,围手术期预防性抗菌药物使用率,98.5,%,2024年,用药管理
